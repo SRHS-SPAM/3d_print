@@ -1,0 +1,164 @@
+.verify-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #000;
+}
+
+.verify-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.6;
+  z-index: 0;
+}
+
+.verify-card {
+  position: relative;
+  z-index: 1;
+  background-color: rgba(255, 255, 255, 0.95);
+  padding: 32px 36px;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  width: 50%;
+  max-width: 90%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.verify-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #222;
+  text-align: center;
+  margin: 0 0 8px 0;
+}
+
+/* 재발송 버튼 */
+.verify-resend-btn {
+  width: 100%;
+  height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+  background-color: #fff;
+  color: #222;
+  border: 1.5px solid #bbb;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.verify-resend-btn:hover {
+  background-color: #f0ede8;
+}
+
+/* 이메일 인증 라벨 */
+.verify-label {
+  font-size: 13px;
+  color: #444;
+  margin-bottom: -6px;
+}
+
+/* 인증코드 입력 + 타이머 + 확인 버튼 행 */
+.verify-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.verify-input {
+  flex: 1;
+  padding: 10px 12px;
+  font-size: 14px;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  box-sizing: border-box;
+  background-color: transparent;
+}
+
+/* .verify-input:focus {
+  border-bottom: 1px solid #000;
+} */
+
+.verify-timer {
+  font-size: 14px;
+  color: #4a90d9;
+  min-width: 36px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.verify-timer.red {
+  color: #e74c3c;
+}
+
+hr{
+  margin: 0 0 7px;
+}
+
+/* 옆 확인 버튼 */
+.verify-check-btn {
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  background-color: #4a90d9;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  white-space: nowrap;
+}
+
+.verify-check-btn:hover {
+  background-color: #333;
+}
+
+/* 확인 버튼 - 비활성 (밝은 베이지색) */
+.verify-confirm-btn.inactive {
+  width: 100%;
+  height: 48px;
+  font-size: 16px;
+  font-weight: bold;
+  background-color: #e8e4de;
+  color: #aaa;
+  border: none;
+  border-radius: 6px;
+  cursor: not-allowed;
+}
+
+/* 확인 버튼 - 활성 (갈색) */
+.verify-confirm-btn.active {
+  width: 100%;
+  height: 48px;
+  font-size: 16px;
+  font-weight: bold;
+  background-color: #cac5bc;
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.verify-confirm-btn.active:hover {
+  background-color: #b5a58b;
+  color: #fff;
+}
+
+/* 도움말 */
+.verify-help {
+  font-size: 12px;
+  color: #999;
+  text-align: right;
+  margin-top: -6px;
+}
