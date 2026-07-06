@@ -4,7 +4,14 @@ import './Notification.css';
 
 function Notification() {
   const navigate = useNavigate();
-  const [alarmOn, setAlarmOn] = useState(false);
+  // 알림 설정은 localStorage에 저장 -> App의 알림 alert가 이 값을 따름
+  const [alarmOn, setAlarmOn] = useState(localStorage.getItem('alarmOn') !== 'false');
+
+  const toggleAlarm = () => {
+    const next = !alarmOn;
+    setAlarmOn(next);
+    localStorage.setItem('alarmOn', String(next));
+  };
 
   return (
     <div className="noti-page">
@@ -31,7 +38,7 @@ function Notification() {
           <span className="noti-label">알림 키기/끄기</span>
           <div
             className={`toggle ${alarmOn ? 'on' : ''}`}
-            onClick={() => setAlarmOn(!alarmOn)}
+            onClick={toggleAlarm}
           >
             <div className="toggle-circle" />
           </div>

@@ -186,3 +186,22 @@ p {
 .old-btn-hidden {
   display: none !important;
 } */
+
+/* 상태 이미지 위에 사용자/예약자 학번·이름을 겹쳐 표시하기 위한 래퍼 */
+.printer-img-wrap {
+  position: relative;
+  width: 100%;
+}
+
+/* '사용중...' / '예약' 글씨 바로 아래에 표시되는 학번 이름 */
+.printer-user-overlay {
+  position: absolute;
+  top: 58%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  font-weight: bold;
+  color: #555555;
+  pointer-events: none;
+}

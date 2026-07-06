@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { login, saveAuth } from '../api';
 import './loginPage.css';
 
 function LoginPage({ setIsLoggedIn }) {
@@ -12,15 +13,20 @@ function LoginPage({ setIsLoggedIn }) {
     setInputs({ ...inputs, [name]: value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email || !password) {
       alert('이메일과 비밀번호를 모두 입력해주세요.');
       return;
     }
-    console.log('로그인 시도:', { email, password });
-    setIsLoggedIn(true); // 로그인 성공 처리
-    navigate('/');       // 메인 화면으로 이동
+    try {
+      const data = await login(email, password);
+      saveAuth(data);      // access/refresh 토큰 + 사용자 정보 저장
+      setIsLoggedIn(true); // 로그인 성공 처리
+      navigate('/');       // 메인 화면으로 이동
+    } catch (err) {
+      alert(err.status === 401 ? '이메일 또는 비밀번호가 올바르지 않습니다.' : err.message);
+    }
   };
 
   return (

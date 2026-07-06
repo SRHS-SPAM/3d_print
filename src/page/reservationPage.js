@@ -1,36 +1,36 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import './reservationPage.css';
+import { createReservation, statusForReserve } from '../api';
 
-function ReservationPage({ printerStates, setPrinterStates }) {
-  const navigate = useNavigate();
-
-  const handleReserve = (index) => {
-    const newStates = [...printerStates];
-    if (newStates[index] === 'in_use') {
-      newStates[index] = 'reserved';   // 예약하기 → reserved
-    } else if (newStates[index] === 'reserved') {
-      newStates[index] = 'in_use';     // 예약 취소 → 다시 in_use
+function ReservationPage({ printers, refresh }) {
+  const handleReserve = async (printer, state) => {
+    if (state !== 'in_use') return; // 사용중인 프린터만 예약 가능
+    try {
+      await createReservation(printer.id);
+      refresh();
+    } catch (err) {
+      alert(err.message);
+      refresh();
     }
-    setPrinterStates(newStates);
   };
 
   const getImage = (state) => {
     if (state === 'available') return '/Available.png';
-    if (state === 'reserved') return '/bookable.png';
+    if (state === 'reserved') return '/Bookable.png';
+    if (state === 'unavailable') return '/Unavailable.png';
     return '/In_Use.png';
   };
 
   const getButtonText = (state) => {
-    if (state === 'available') return '사용 불가';
-    if (state === 'reserved') return '예약 취소';
-    return '예약하기';
+    if (state === 'in_use') return '예약하기';
+    if (state === 'reserved') return '예약됨';
+    return '예약 불가'; // 비어있음/사용불가 -> 예약 불가
   };
 
   const getButtonClass = (state) => {
-    if (state === 'available') return 'unavailable';
+    if (state === 'in_use') return 'available';
     if (state === 'reserved') return 'reserved';
-    return 'available';
+    return 'unavailable';
   };
 
   return (
@@ -48,23 +48,42 @@ function ReservationPage({ printerStates, setPrinterStates }) {
           <p>2층 소프트웨어 3D프린터</p>
           <hr/>
           <div className="image-container-new">
-            {printerStates.map((state, index) => (
-              <div key={index} className="printer-card">
-                <p className="printer-name">프린터{['A','B','C','D'][index]}</p>  {/* ✅ 추가 */}
-                <img
-                  src={getImage(state)}
-                  alt={state}
-                  className="status-img-new"
-                />
-                <button
-                  onClick={() => handleReserve(index)}
-                  disabled={state === 'available'}  /* 사용 가능일 때 버튼 비활성 */
-                  className={`status-button-new ${getButtonClass(state)}`}
-                >
-                  {getButtonText(state)}
-                </button>
-              </div>
-            ))}
+            {printers.map((printer) => {
+              const state = statusForReserve(printer);
+
+              // 사각형 안 표시: 예약됨 -> 예약자 / 사용중 -> 사용자
+              let overlayUser = null;
+              if (state === 'reserved' && printer.reservation) {
+                overlayUser = printer.reservation.user;
+              } else if (state === 'in_use' && printer.current_user) {
+                overlayUser = printer.current_user;
+              }
+
+              return (
+                <div key={printer.id} className="printer-card">
+                  <p className="printer-name">{printer.name}</p>
+                  <div className="printer-img-wrap">
+                    <img
+                      src={getImage(state)}
+                      alt={state}
+                      className="status-img-new"
+                    />
+                    {overlayUser && (
+                      <div className="printer-user-overlay">
+                        {overlayUser.student_number} {overlayUser.name}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    onClick={() => handleReserve(printer, state)}
+                    disabled={state !== 'in_use'} /* 사용중일 때만 예약 가능 */
+                    className={`status-button-new ${getButtonClass(state)}`}
+                  >
+                    {getButtonText(state)}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

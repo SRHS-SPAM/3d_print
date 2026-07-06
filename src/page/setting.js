@@ -1,12 +1,21 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getUser, deleteAccount, clearAuth } from '../api';
 import './setting.css';
 import './EmailChange.css';
+
+// 가입일 표시: "2026년 5월 7일"
+const fmtJoinDate = (iso) => {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+};
 
 function Setting() {
   const navigate = useNavigate();
   const [activeMenu, setActiveMenu] = useState('계정');
   const [showModal, setShowModal] = useState(false);  // ← 추가
+  const me = getUser();
 
   return (
     <div className="setting-page">
@@ -58,7 +67,7 @@ function Setting() {
             <div className="setting-item">
               <span>가입일</span>
               <span className="divider-bar">|</span>
-              <span className="info-value">2026년 5월 7일</span>
+              <span className="info-value">{fmtJoinDate(me && me.date_joined)}</span>
             </div>
             <div className="setting-item">
               <span>가입 방법</span>
@@ -68,7 +77,7 @@ function Setting() {
 
             {/* 로그아웃/회원 탈퇴 */}
             <h2 className="head">로그아웃/회원 탈퇴</h2>
-            <div className="setting-item" onClick={() => navigate('/login')}>
+            <div className="setting-item" onClick={() => navigate('/logout')}>
               <span>로그아웃</span>
               <img src="/arrow.svg" alt="arrow" className="arrow-img" />
             </div>
@@ -89,12 +98,18 @@ function Setting() {
                 
                 <p className="modal-title">정말 회원 탈퇴 하시겠습니까?</p>
                 <p className="modal-desc">탈퇴시, 계정은 삭제되며<br/>복구되지 않습니다.</p>
-                <button 
-                  className="modal-btn confirm" 
-                  onClick={() => {
-                    alert('탈퇴 처리되었습니다.');
-                    setShowModal(false); // 1. 모달 닫기
-                    navigate('/login');       // 2. 로그인(메인) 화면으로 이동
+                <button
+                  className="modal-btn confirm"
+                  onClick={async () => {
+                    try {
+                      await deleteAccount();   // 백엔드 계정 삭제
+                      clearAuth();
+                      alert('탈퇴 처리되었습니다.');
+                      setShowModal(false); // 1. 모달 닫기
+                      window.location.href = '/Login'; // 2. 로그인 화면으로 이동 (상태 초기화)
+                    } catch (err) {
+                      alert(err.message);
+                    }
                   }}
                 >
                   확인

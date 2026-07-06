@@ -1,7 +1,8 @@
 import Select from 'react-select';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import './loginPage.css'; 
+import { register } from '../api';
+import './loginPage.css';
 import './registerPage.css'; // 가로 배치를 위한 CSS 스타일이 들어갈 곳
 
 function RegisterPage() {
@@ -29,9 +30,9 @@ function RegisterPage() {
     setInputs({ ...inputs, [name]: value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     // 1. 비밀번호 확인 검증 추가
     if (password !== passwordConfirm) {
       alert('비밀번호가 일치하지 않습니다.');
@@ -46,13 +47,22 @@ function RegisterPage() {
 
     // 3. 모든 값이 채워졌을 때만 실행되는 가입 완료 구역
     const fullBirthDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
-    
-    console.log('회원가입 시도 데이터:', { 
-      name, email, password, phone, birthDate: fullBirthDate, grade, Class, studentId
-    });
-    
-    alert('회원가입이 완료되었습니다! 로그인 페이지로 이동합니다.');
-    navigate('/Login'); // 🌟 정상 완료시에만 로그인 페이지로 안전하게 이동
+
+    try {
+      await register({
+        email,
+        password,
+        name,
+        birth_date: fullBirthDate,
+        grade: Number(grade),
+        class_no: Number(Class),
+        number: Number(studentId),
+      });
+      alert('회원가입이 완료되었습니다! 로그인 페이지로 이동합니다.');
+      navigate('/Login'); // 🌟 정상 완료시에만 로그인 페이지로 안전하게 이동
+    } catch (err) {
+      alert(err.message);
+    }
   };
 
   return (
