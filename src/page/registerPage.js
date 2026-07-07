@@ -25,9 +25,17 @@ function RegisterPage() {
   
   const { name, email, password, passwordConfirm, phone, year, month, day, grade, Class, studentId } = inputs;
 
+  // 전화번호: 숫자만 남기고 010-0000-0000 형태로 하이픈 자동 삽입
+  const formatPhone = (value) => {
+    const digits = value.replace(/\D/g, '').slice(0, 11);
+    if (digits.length < 4) return digits;
+    if (digits.length < 8) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+    return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+  };
+
   const onChange = (e) => {
     const { name, value } = e.target;
-    setInputs({ ...inputs, [name]: value });
+    setInputs({ ...inputs, [name]: name === 'phone' ? formatPhone(value) : value });
   };
 
   const handleSubmit = async (e) => {
@@ -45,6 +53,26 @@ function RegisterPage() {
       return; // 🌟 함수를 여기서 즉시 종료하여 회원가입 페이지에 그대로 남겨둠!
     }
 
+    // 2-0. 전화번호 양식 검사 (010-0000-0000)
+    if (!/^010-\d{4}-\d{4}$/.test(phone)) {
+      alert('전화번호는 010-0000-0000 양식으로 입력해주세요.');
+      return;
+    }
+
+    // 2-1. 학번 범위 검사 (학년 1~3, 반 1~8, 번호 1~20)
+    if (Number(grade) < 1 || Number(grade) > 3) {
+      alert('학년은 1~3만 입력할 수 있습니다.');
+      return;
+    }
+    if (Number(Class) < 1 || Number(Class) > 8) {
+      alert('반은 1~8만 입력할 수 있습니다.');
+      return;
+    }
+    if (Number(studentId) < 1 || Number(studentId) > 20) {
+      alert('번호는 1~20만 입력할 수 있습니다.');
+      return;
+    }
+
     // 3. 모든 값이 채워졌을 때만 실행되는 가입 완료 구역
     const fullBirthDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
 
@@ -53,6 +81,7 @@ function RegisterPage() {
         email,
         password,
         name,
+        phone,
         birth_date: fullBirthDate,
         grade: Number(grade),
         class_no: Number(Class),
@@ -116,10 +145,11 @@ function RegisterPage() {
             <input
                 type="tel"
                 name="phone"
-                placeholder="전화번호 입력"
+                placeholder="010-0000-0000"
                 value={phone}
                 onChange={onChange}
                 className="login-input"
+                maxLength={13}
             />
 
           {/* 생년월일 영역 */}
@@ -179,6 +209,8 @@ function RegisterPage() {
               value={grade}
               onChange={onChange}
               className="student-input"
+              min={1}
+              max={3}
             />
             <input
               type="number"
@@ -187,14 +219,18 @@ function RegisterPage() {
               value={Class}
               onChange={onChange}
               className="student-input"
+              min={1}
+              max={8}
             />
             <input
               type="number"
               name="studentId"
-              placeholder="학번"
+              placeholder="번호"
               value={studentId}
               onChange={onChange}
               className="student-input"
+              min={1}
+              max={20}
             />
           </div>
 
