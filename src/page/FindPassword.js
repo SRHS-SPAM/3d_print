@@ -1,19 +1,30 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { sendResetLink } from '../firebase';
 import './FindPassword.css';
 
 function FindPassword() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
+  const [sending, setSending] = useState(false);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!email || !name) {
         alert('이메일과 이름을 모두 입력해주세요.');
         return;
     }
-    navigate('/verify-email');  // ← 인증 페이지로 이동
-    };
+    setSending(true);
+    try {
+      await sendResetLink(email.trim());
+      alert('인증 메일을 보냈습니다. 메일함에서 인증 링크를 눌러주세요.');
+      navigate('/verify-email');  // ← 인증 안내 페이지로 이동
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <div className="findpw-container">
@@ -41,8 +52,8 @@ function FindPassword() {
             onChange={(e) => setName(e.target.value)}
           />
 
-          <button className="findpw-button" onClick={handleSubmit}>
-            확인
+          <button className="findpw-button" onClick={handleSubmit} disabled={sending}>
+            {sending ? '전송 중...' : '확인'}
           </button>
         </div>
       </div>

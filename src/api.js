@@ -87,6 +87,14 @@ export const fetchMe = () => request('/api/auth/me/');
 
 export const deleteAccount = () => request('/api/auth/me/', { method: 'DELETE' });
 
+// 비밀번호 재설정 (Firebase 이메일 링크 인증 후 받은 ID 토큰 사용)
+export const resetPassword = (idToken, newPassword) =>
+  request('/api/auth/password-reset/', {
+    method: 'POST',
+    body: { id_token: idToken, new_password: newPassword },
+    auth: false,
+  });
+
 // ---------- 프린터 ----------
 export const fetchPrinters = () => request('/api/printers/', { auth: false });
 export const startPrinter = (id) => request(`/api/printers/${id}/use/`, { method: 'POST' });

@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { sendResetLink } from '../firebase';
 import './VerifyEmail.css';
 
+// Firebase 이메일 링크 인증 안내 페이지.
+// 실제 인증은 학생이 메일 속 링크를 누르면 /reset-password 에서 완료된다.
 function VerifyEmail() {
-  const navigate = useNavigate();
-  const [code, setCode] = useState('');
   const [timer, setTimer] = useState(600);
   const [isActive, setIsActive] = useState(true);
-  const [verified, setVerified] = useState(false);  // ✅ 인증 완료 상태 추가
 
   useEffect(() => {
     if (!isActive || timer <= 0) return;
@@ -23,25 +22,20 @@ function VerifyEmail() {
     return `${m}:${s}`;
   };
 
-  const handleResend = () => {
-    setTimer(547);
-    setIsActive(true);
-    setCode('');
-    setVerified(false);  // ✅ 재발송 시 인증 초기화
-    alert('인증코드가 재발송되었습니다.');
-  };
-
-  const handleCheckCode = () => {  // ✅ 옆의 확인 버튼
-    if (!code) {
-      alert('인증코드를 입력해주세요.');
+  const handleResend = async () => {
+    const email = localStorage.getItem('resetEmail');
+    if (!email) {
+      alert('이메일 정보가 없습니다. 비밀번호 찾기부터 다시 진행해주세요.');
       return;
     }
-    setVerified(true);  // ✅ 인증 완료
-  };
-
-  const handleConfirm = () => {  // ✅ 아래 확인 버튼
-    if (!verified) return;  // ✅ 인증 안 됐으면 동작 안 함
-    navigate('/reset-password');
+    try {
+      await sendResetLink(email);
+      setTimer(600);
+      setIsActive(true);
+      alert('인증 메일이 재발송되었습니다.');
+    } catch (err) {
+      alert(err.message);
+    }
   };
 
   return (
@@ -60,28 +54,23 @@ function VerifyEmail() {
           <input
             type="text"
             className="verify-input"
-            placeholder="인증코드 입력"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
+            value="메일함의 인증 링크를 눌러주세요"
+            readOnly
           />
           <span className={`verify-timer ${timer <= 60 ? 'red' : ''}`}>
             {formatTime(timer)}
           </span>
-          <button className="verify-check-btn" onClick={handleCheckCode}>
-            확인
-          </button>
         </div>
         <hr/>
 
-        {/* ✅ verified 여부에 따라 클래스 다르게 */}
         <button
-          className={`verify-confirm-btn ${verified ? 'active' : 'inactive'}`}
-          onClick={handleConfirm}
+          className="verify-confirm-btn inactive"
+          onClick={() => alert('메일함에서 인증 링크를 누르면 비밀번호 변경 화면으로 이동합니다.')}
         >
           확인
         </button>
 
-        <div className="verify-help">인증번호를 받지 못하셨나요?</div>
+        <div className="verify-help">인증 메일을 받지 못하셨나요? 재발송을 눌러주세요.</div>
       </div>
     </div>
   );
