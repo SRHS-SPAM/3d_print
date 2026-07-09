@@ -1,5 +1,5 @@
 // 백엔드 API 레이어 (JWT 저장/첨부/자동 갱신 포함)
-const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:8000';
+const API_BASE = process.env.REACT_APP_API_BASE || '';
 
 // ---------- 토큰/유저 저장 ----------
 export const getAccess = () => localStorage.getItem('access');

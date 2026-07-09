@@ -44,7 +44,7 @@ function ResetPassword() {
     try {
       await resetPassword(idToken, newPw);
       alert('비밀번호가 변경되었습니다.');
-      navigate('/Login');
+      navigate('/login');
     } catch (err) {
       alert(err.message);
     }

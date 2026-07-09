@@ -39,8 +39,8 @@ export async function sendResetLink(email) {
     throw new Error('Firebase 설정이 아직 없습니다. (.env의 REACT_APP_FIREBASE_* 값을 채워주세요)');
   }
   await sendSignInLinkToEmail(auth, email, {
-    url: `${window.location.origin}/reset-password`,
-    handleCodeInApp: true,
+  url: `${window.location.origin}/login/reset-password`,  
+  handleCodeInApp: true,
   });
   localStorage.setItem(EMAIL_KEY, email);
 }

@@ -106,7 +106,7 @@ function Setting() {
                       clearAuth();
                       alert('탈퇴 처리되었습니다.');
                       setShowModal(false); // 1. 모달 닫기
-                      window.location.href = '/Login'; // 2. 로그인 화면으로 이동 (상태 초기화)
+                      window.location.href = '/login'; // 2. 로그인 화면으로 이동 (상태 초기화)
                     } catch (err) {
                       alert(err.message);
                     }

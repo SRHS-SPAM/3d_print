@@ -23,7 +23,11 @@ function LoginPage({ setIsLoggedIn }) {
       const data = await login(email, password);
       saveAuth(data);      // access/refresh 토큰 + 사용자 정보 저장
       setIsLoggedIn(true); // 로그인 성공 처리
-      navigate('/');       // 메인 화면으로 이동
+      if(window.location.pathname.startsWith('/m')){
+        navigate('/m/');
+      }else{
+        navigate('/Home');
+      }       // 메인 화면으로 이동
     } catch (err) {
       alert(err.status === 401 ? '이메일 또는 비밀번호가 올바르지 않습니다.' : err.message);
     }
@@ -68,7 +72,7 @@ function LoginPage({ setIsLoggedIn }) {
           </div>
           {/* 💡 두 버튼을 한 상자로 묶어줍니다 */}
           <div className="bottom-buttons-container">
-            <button type="button" className="password-button" onClick={() => navigate('/Register')}>
+            <button type="button" className="password-button" onClick={() => navigate('/register')}>
               회원가입
             </button>
             <button type="button" className="password-button" onClick={() => navigate('/find-password')}>

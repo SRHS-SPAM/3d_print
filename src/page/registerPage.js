@@ -94,7 +94,7 @@ function RegisterPage() {
         number: Number(studentId),
       });
       alert('회원가입이 완료되었습니다! 로그인 페이지로 이동합니다.');
-      navigate('/Login'); // 🌟 정상 완료시에만 로그인 페이지로 안전하게 이동
+      navigate('/login'); // 🌟 정상 완료시에만 로그인 페이지로 안전하게 이동
     } catch (err) {
       alert(err.message);
     }
@@ -245,7 +245,7 @@ function RegisterPage() {
             <button type="submit" className="register-button main">
               가입하기
             </button>
-            <button type="button" className="register-button sub" onClick={() => navigate('/Login')}>
+            <button type="button" className="register-button sub" onClick={() => navigate('/login')}>
               가입취소
             </button>
           </div>
